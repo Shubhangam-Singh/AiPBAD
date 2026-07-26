@@ -1,0 +1,22 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Generated dataset & model artifacts (recreated by ./run_all.sh)
+data/*.csv
+data/*.joblib
+data/*.json
+anomaly_detection_submission.zip
+
+# System & Editor files
+.DS_Store
+.idea/
+.vscode/

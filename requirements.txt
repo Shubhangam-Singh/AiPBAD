@@ -1,0 +1,11 @@
+# Detection stack
+pandas==3.0.5
+numpy==2.4.6
+scikit-learn==1.9.0
+Faker==40.36.0
+shap==0.52.0
+joblib==1.5.3
+
+# Deliverable tooling only (builds report/presentation.pptx; not used by the
+# detection pipeline itself)
+python-pptx==1.0.2

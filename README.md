@@ -79,12 +79,22 @@ features.
 
 **Cold start is handled in both directions.** Novelty is undefined without a
 baseline: for an entity seen twice, every resource is first-time and every
-device unrecognised, so novelty rules fire on all of them. Before this was
-addressed, 126 of 159 false positives at a 1% budget were cold-start rows.
-Novelty rules are now gated on ≥5 prior observations, while the entity still
+device unrecognised, so novelty rules fire on all of them. A build-time ablation
+re-runs the ungated scorer to quantify this: with the gate off, 117 of 144 false
+positives at a 1% budget are cold-start rows (precision 0.699); with it on,
+false positives fall to 123, of which 60 are cold-start, and precision rises to
+0.743. Novelty rules are gated on ≥5 prior observations, while the entity still
 gets an explicit score nudge and a "low confidence — cold start" tag. New
 entities surface as acknowledged uncertainty, never as fabricated evidence and
 never as silently normal.
+
+**Concept drift is only partially handled, and the report says so.** Per-entity
+baselines are running state and adapt with no retraining, but they are
+lifetime-weighted (a new event moves a running mean by 1/N, so an entity with
+1,000 prior events adapts at 0.1% per event) and the global model is frozen on
+the first 7 days. Measured: mean Isolation Forest score shifts +2.32 points
+between the fit window and the second week. There is no drift detection of any
+kind. See report §7.4.
 
 ## Layout
 

@@ -20,6 +20,9 @@ from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
+import pandas as pd
+
+from build_report import cold_start_ablation, trivial_baselines
 from paths import DATA, REPORT
 
 BG = RGBColor(0x10, 0x12, 0x15)
@@ -206,15 +209,23 @@ def build() -> Presentation:
     text(s, Inches(.62), Inches(2.0), Inches(5.9), Inches(.4),
          "Difficulty audit: can a hardcoded rule beat the model?",
          size=13, color=INK, bold=True)
-    table(s, Inches(.62), Inches(2.42), Inches(5.9), [
-        ["Hardcoded predicate", "Budget", "Prec.", "Recall"],
-        ["geo != declared home", "5.4%", "0.100", "0.495"],
-        ["resources_touched > 1", "10.8%", "0.030", "0.300"],
-        ["auth_result == fail", "4.9%", "0.089", "0.398"],
-        ["privileged command", "0.5%", "0.173", "0.075"],
-        ["any of the three above", "19.8%", "0.041", "0.738"],
-        ["THIS MODEL @1%", "1.0%", f"{b1['precision']:.3f}", f"{b1['recall']:.3f}"],
-    ], col_w=[Inches(2.6), Inches(1.1), Inches(1.1), Inches(1.1)], highlight=6)
+    # computed, never typed: same function the report uses, so the deck cannot
+    # drift out of agreement with the report or with the data
+    short = {"geo != declared home city": "geo != declared home",
+             "resources_touched_session > 1": "resources_touched > 1",
+             "auth_result == fail": "auth_result == fail",
+             "privileged command present": "privileged command",
+             "any of the three above": "any of the three above"}
+    base_rows = [["Hardcoded predicate", "Budget", "Prec.", "Recall"]]
+    for b in trivial_baselines(pd.read_csv(DATA / "access_logs_labeled.csv"),
+                               pd.read_csv(DATA / "entity_registry.csv")):
+        base_rows.append([short.get(b["rule"], b["rule"]), f"{b['budget']:.1f}%",
+                          f"{b['precision']:.3f}", f"{b['recall']:.3f}"])
+    base_rows.append(["THIS MODEL @1%", "1.0%",
+                      f"{b1['precision']:.3f}", f"{b1['recall']:.3f}"])
+    table(s, Inches(.62), Inches(2.42), Inches(5.9), base_rows,
+          col_w=[Inches(2.6), Inches(1.1), Inches(1.1), Inches(1.1)],
+          highlight=len(base_rows) - 1)
     text(s, Inches(.62), Inches(5.0), Inches(5.9), Inches(.8),
          "No naive predicate exceeds precision 0.173. The reported performance "
          "reflects the model, not a giveaway in the data.", size=12, color=GREEN)
@@ -357,23 +368,26 @@ def build() -> Presentation:
     s = new_slide(prs)
     title(s, "Cold start: the failure mode nobody reports",
           "New entities have no baseline — so every novelty signal fires on them")
+    ab = cold_start_ablation()          # regenerated at build time, never typed
     card(s, Inches(.62), Inches(2.1), Inches(5.9), Inches(2.5))
     text(s, Inches(.92), Inches(2.35), Inches(5.3), Inches(.35),
-         "BEFORE", size=11, color=RED, bold=True)
+         "BEFORE — novelty gate off", size=11, color=RED, bold=True)
     text(s, Inches(.92), Inches(2.75), Inches(5.3), Inches(1.7),
-         [("126 of 159", 30, RED, True),
+         [(f"{ab['before']['fp_cold']} of {ab['before']['fp']}", 30, RED, True),
           ("false positives at a 1% budget were cold-start rows.", 14, INK2, False),
           ("For an entity seen twice, every resource is first-time, every device "
-           "unrecognised, every auth method new.", 12.5, MUTED, False)])
+           f"unrecognised, every auth method new. Precision "
+           f"{ab['before']['precision']:.3f}.", 12.5, MUTED, False)])
     card(s, Inches(6.8), Inches(2.1), Inches(5.9), Inches(2.5))
     text(s, Inches(7.1), Inches(2.35), Inches(5.3), Inches(.35),
-         "AFTER", size=11, color=GREEN, bold=True)
+         "AFTER — gated on ≥5 prior observations", size=11, color=GREEN, bold=True)
     text(s, Inches(7.1), Inches(2.75), Inches(5.3), Inches(1.7),
-         [(f"{b1['cold_start_in_budget']} of {b1['k']}", 30, GREEN, True),
-          (f"queue slots ({100*b1['cold_start_in_budget']/b1['k']:.0f}%) — "
-           f"novelty rules gated on ≥5 prior observations.", 14, INK2, False),
-          (f"Precision rose {b1['precision']:.3f} from 0.668; "
-           f"false positives fell to {b1['false_positives']}.", 12.5, MUTED, False)])
+         [(f"{ab['after']['fp_cold']} of {ab['after']['fp']}", 30, GREEN, True),
+          ("false positives are cold-start rows, and there are fewer of them.",
+           14, INK2, False),
+          (f"Precision rose {ab['before']['precision']:.3f} → "
+           f"{ab['after']['precision']:.3f}; false positives fell "
+           f"{ab['before']['fp']} → {ab['after']['fp']}.", 12.5, MUTED, False)])
     text(s, Inches(.62), Inches(5.0), Inches(12.1), Inches(1.5),
          [("This is not ignoring new entities.", 16, INK, True),
           ("They still receive an explicit score nudge and a “low confidence "

@@ -106,6 +106,7 @@ def build_html() -> str:
     detectable_recall = b1["true_positives"] / (n_atk - n_hard)
     detectable_recall2 = b2["true_positives"] / (n_atk - n_hard)
     dr = drift_stats()
+    ab = cold_start_ablation()
 
     def cls_rows(b):
         rows = ""
@@ -388,8 +389,14 @@ here.</p>
 <h3>5.2 Cold-start handling</h3>
 <p>Novelty is undefined without a baseline. For an entity observed twice, every
 resource is first-time, every device unrecognised, every auth method new &mdash;
-so novelty rules fire on all of them. Measured: before this was addressed,
-<strong>126 of 159 false positives at a 1% budget were cold-start rows</strong>.
+so novelty rules fire on all of them. This is quantified by an ablation that
+re-runs the ungated scorer at build time rather than by a figure recorded once
+by hand: with the gate off, the 1% budget contains
+<strong>{ab['before']['fp']} false positives, {ab['before']['fp_cold']} of them
+cold-start rows</strong> ({100*ab['before']['fp_cold']/max(ab['before']['fp'],1):.0f}%),
+at precision {ab['before']['precision']:.3f}. With the gate on, false positives
+fall to {ab['after']['fp']} ({ab['after']['fp_cold']} cold-start) and precision
+rises to {ab['after']['precision']:.3f}.
 Novelty-based rules are therefore gated on at least five prior observations.
 This is not ignoring new entities: they still receive an explicit score nudge
 and a <em>low confidence &mdash; cold start, no established baseline</em> tag, so
@@ -597,12 +604,10 @@ feedback (7.2); <strong>(3)</strong> scheduled retraining with drift monitoring
 <strong>(5)</strong> adversarial/evasion testing.</p>
 
 <h2>Appendix &mdash; reproduction</h2>
-<p>From the repository root: <code>./run_all.sh</code>. It creates a virtual
-environment, installs pinned dependencies, and runs the pipeline end to end
-&mdash; generator, features (with the causality gate), detection, classification,
-explanations, dashboard and this report. Every path is resolved relative to the
-repository, so it runs from any working directory on any machine. Total runtime
-is a few minutes; all randomness is seeded.</p>
+<p>From the repository root: <code>./run_all.sh</code>. Every path resolves
+relative to the repository, so it runs from any working directory on any
+machine; all randomness is seeded, and the dataset regenerates byte-identically.
+Runtime is a few minutes.</p>
 </body></html>"""
 
 

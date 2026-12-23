@@ -20,6 +20,15 @@ export function svg(tag, props = {}, ...children) {
   return node;
 }
 
+// Redraws a box without losing the keyboard's place: focus returns to the button with the same words, or its neighbour.
+export function redraw(box, draw) {
+  const words = box.contains(document.activeElement) ? document.activeElement.textContent : null;
+  draw();
+  if (words === null) return;
+  const open = [...box.querySelectorAll('button:not(:disabled)')];
+  (open.find((b) => b.textContent === words) ?? open[0])?.focus({ preventScroll: true });
+}
+
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const int = (n) => Math.round(n).toLocaleString('en-US');
 export const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;

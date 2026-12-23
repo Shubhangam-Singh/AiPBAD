@@ -1,5 +1,5 @@
 // Everything on the page that comes from the project's recorded run.
-import { $, el, svg, int, ATTACK_NAMES, CLASS_ORDER, KINDS, points, sumBar, sentence, day, weekday, clock } from './lib.js';
+import { $, el, svg, int, ATTACK_NAMES, CLASS_ORDER, KINDS, points, sumBar, redraw, sentence, day, weekday, clock } from './lib.js';
 
 const DAY = 86400000, FIRST = Date.UTC(2026, 6, 1);
 const time = (a) => Date.parse(`${a.time.replace(' ', 'T')}Z`);
@@ -18,7 +18,8 @@ function shap(list) {
   const top = Math.max(...list.map(([, , c]) => Math.abs(c)));
   return el('div', { class: 'shap' }, list.flatMap(([phrase, value, c]) => [
     el('span', {}, measured(phrase, value)),
-    el('span', {}, el('i', { class: c < 0 ? 'neg' : null, style: { width: `${(100 * Math.abs(c)) / top}%` } }))]));
+    el('span', {}, el('i', { class: c < 0 ? 'neg' : null, style: { width: `${(100 * Math.abs(c)) / top}%` } }))]),
+    list.some(([, , c]) => c < 0) ? el('p', {}, 'A grey bar pointed away from this name.') : null);
 }
 
 const GROUPS = [
@@ -146,7 +147,7 @@ function sheet(data) {
   function table() {
     const size = 12, pages = Math.max(1, Math.ceil(shown.length / size));
     page = Math.min(page, pages - 1);
-    const turn = (d) => { page += d; table(); };
+    const turn = (d) => { page += d; redraw($('alert-table'), table); };
     $('alert-table').replaceChildren(
       el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['Risk', 'When', 'Account', 'Named as', 'Really'].map((t) => el('th', { scope: 'col' }, t)))),
         el('tbody', {}, shown.slice(page * size, page * size + size).map((a) => el('tr', {},
@@ -155,7 +156,7 @@ function sheet(data) {
         el('span', {}, `Page ${page + 1} of ${pages}`), el('button', { class: 'quiet', type: 'button', disabled: page >= pages - 1, onclick: () => turn(1) }, 'Next')));
   }
 
-  function go(i) { current = shown[i]; draw(); detail(); }
+  function go(i) { current = shown[i]; draw(); redraw($('alert-detail'), detail); }
   function filter() {
     const type = $('f-type').value, truth = $('f-truth').value;
     shown = alerts.filter((a) => (!type || a.named === type) && (!truth || (truth === 'attack') === a.attack));

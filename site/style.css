@@ -114,12 +114,14 @@ th.n,td.n{text-align:right;padding-right:6px}
 .sum p{font-size:15.5px;margin-top:9px;color:var(--soft)}
 .sum p b{color:var(--ink)}
 .key{display:inline-block;width:11px;height:11px;margin-right:6px}
+.key:not(:first-child){margin-left:5px}
 .key.r{background:var(--ink)}.key.f{background:var(--housing)}.key.c{background:#a9abad}
 .model{margin-top:20px}
 .model h4,.why h4{margin:20px 0 0;font-size:16px;font-weight:680}
 .shap{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:6px 16px;align-items:center;font-size:15px;margin-top:10px;line-height:1.35}
 .shap span i{display:block;height:9px;background:var(--ink)}
 .shap span i.neg{background:#a9abad}
+.shap p{grid-column:1/-1;color:var(--soft);font-size:14.5px}
 
 /* section heads */
 .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px clamp(32px,6vw,96px);align-items:end;margin-bottom:clamp(28px,4vw,52px)}

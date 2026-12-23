@@ -59,6 +59,7 @@ export function setup(rerun) {
     enable(false);
     await rerun(seed);
     enable(true);
+    if (document.activeElement === document.body) $('rerun').focus({ preventScroll: true });
     await refresh();
   });
 }

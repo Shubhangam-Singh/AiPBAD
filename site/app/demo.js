@@ -65,10 +65,12 @@ async function load() {
 }
 
 function buttons(label, playing = false) {
+  const held = [$('go'), $('skip'), $('other')].includes(document.activeElement);
   $('go').textContent = label; $('go').disabled = playing;
   $('skip').hidden = !playing;
   $('other').hidden = !state.done;
   $('other').textContent = state.attack === 'credential_stuffing' ? 'Try other accounts' : 'Try another account';
+  if (held) $(playing ? 'skip' : 'go').focus({ preventScroll: true });
 }
 
 function choose(key) {

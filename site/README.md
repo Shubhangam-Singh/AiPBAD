@@ -11,4 +11,4 @@ To view it locally, serve this folder with any static server, for example `pytho
 
 The credit line is in `index.html`, in two places: under the title and in the footer.
 
-Fonts: Archivo and B612 Mono, both under the SIL Open Font License (see `fonts/`).
+Font: Archivo, under the SIL Open Font License (see `fonts/`).

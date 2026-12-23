@@ -73,7 +73,11 @@ function buttons(label, playing = false) {
 
 function choose(key) {
   if (key === state.attack && state.scene) return;
-  state.attack = key; tabs();
+  state.attack = key;
+  for (const tab of $('attacks').children) {
+    tab.setAttribute('aria-checked', String(tab.dataset.key === key));
+    tab.tabIndex = tab.dataset.key === key ? 0 : -1;
+  }
   if (state.ready) load();
 }
 

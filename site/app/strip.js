@@ -35,7 +35,7 @@ export class Strip {
     this.svg.append(this.back,
       ...[0, 50, 100].map((v) => svg('text', { class: 'soft', x: 34, y: this.y(v) + 5, 'text-anchor': 'end' }, String(v))),
       svg('line', { class: 'alertline', x1: this.left, x2: w, y1: line, y2: line }),
-      svg('text', { x: w - 8, y: line - 8, 'text-anchor': 'end' }, `Alert line ${scene.threshold.toFixed(0)}`),
+      svg('text', { x: this.left, y: line - 8 }, `Alert line ${scene.threshold.toFixed(0)}`),
       svg('text', { class: 'soft', x: this.left, y: h - 8 }, 'Ordinary events'),
       this.start, this.marks, this.pen, this.hits);
     scroller.replaceChildren(this.svg);

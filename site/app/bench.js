@@ -11,7 +11,7 @@ function table(m) {
   const three = (x) => x.toFixed(3);
   const rows = [
     ['Events flagged', 'k', int], ['Real attacks among them', 'tp', int], ['Precision', 'precision', three],
-    ['Recall', 'recall', three], ['False alarms', 'fp', int], ['of those, from new accounts', 'coldFalse', int],
+    ['Recall', 'recall', three], ['False alarms', 'fp', int], ['False alarms from new accounts', 'coldFalse', int],
   ];
   return el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', { class: 'n', scope: 'col' }, 'This run'), el('th', { class: 'n', scope: 'col' }, 'Recorded'))),
     el('tbody', {}, rows.map(([label, key, f]) => {

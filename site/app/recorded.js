@@ -4,10 +4,20 @@ import { $, el, svg, int, ATTACK_NAMES, CLASS_ORDER, KINDS, points, sumBar, sent
 const DAY = 86400000, FIRST = Date.UTC(2026, 6, 1);
 const time = (a) => Date.parse(`${a.time.replace(' ', 'T')}Z`);
 
+const YES_NO = new Set(['activity outside normal working hours', 'entity has almost no observed history',
+  'resource never accessed by this entity before', 'source IP never used by this entity before',
+  'login from a location outside this entity\'s usual pattern', 'device fingerprint never seen for this entity',
+  'device is not this entity\'s primary device', 'authentication method new for this entity',
+  'the authentication failed', 'a privileged command was issued']);
+function measured(phrase, value) {
+  if (YES_NO.has(phrase)) return `${sentence(phrase)}: ${value === '1' ? 'yes' : 'no'}`;
+  return `${sentence(phrase)}: ${value}${phrase === 'session length' ? ' seconds' : ''}`;
+}
+
 function shap(list) {
   const top = Math.max(...list.map(([, , c]) => Math.abs(c)));
   return el('div', { class: 'shap' }, list.flatMap(([phrase, value, c]) => [
-    el('span', {}, `${sentence(phrase)}${value === '1' || value === '0' ? '' : `: ${value}`}`),
+    el('span', {}, measured(phrase, value)),
     el('span', {}, el('i', { class: c < 0 ? 'neg' : null, style: { width: `${(100 * Math.abs(c)) / top}%` } }))]));
 }
 
@@ -42,7 +52,7 @@ function steps(a) {
     step('The two are blended into one risk score', ['Rules count for a little more, because a person needs a reason they can defend.'], 'code/detection_model.py',
       [el('p', { class: 'big' }, a.risk.toFixed(1)), sumBar(a)]),
     step('The riskiest 1% get a name and an explanation', [`A random forest names the type of attack. Here it says ${ATTACK_NAMES[a.named].toLowerCase()}, and it is ${(a.sure * 100).toFixed(1)}% sure. Below 45% it says "uncertain". The bars show what pushed it towards that name.`], 'code/classify_anomaly.py, code/explainability.py',
-      [el('p', { class: 'big' }, ATTACK_NAMES[a.named]), shap(a.model)]));
+      [el('p', { class: 'big word' }, ATTACK_NAMES[a.named]), shap(a.model)]));
 }
 
 const NAIVE = [                                  // report section 3.2
@@ -56,38 +66,15 @@ function naive(own) {
 }
 
 function tally(m, classes) {
-  const slow = classes.filter((c) => ['insider_drift', 'low_and_slow_exfil'].includes(c.label)).reduce((s, c) => s + c.total, 0);
+  const slow = classes.filter((c) => ['insider_drift', 'low_and_slow_exfil'].includes(c.label)).reduce((sum, c) => sum + c.total, 0);
+  const missed = m.n_attacks - m.true_positives;
   const rows = [
-    [`${m.queue_size} alerts raised`, [[m.true_positives, 'red', `${m.true_positives} real attacks`], [m.false_positives, 'ink', `${m.false_positives} false alarms`]]],
-    [`${m.n_attacks} attack events planted`, [[m.true_positives, 'red', `${m.true_positives} caught`],
-      [m.n_attacks - m.true_positives - slow, 'pale', `${m.n_attacks - m.true_positives - slow} missed`], [slow, 'pale', `${slow} missed, slow kinds`]]],
+    [`${m.queue_size} alerts raised`, [[m.true_positives, 'red', 'real attacks'], [m.false_positives, 'ink', 'false alarms']]],
+    [`${m.n_attacks} attack events planted`, [[m.true_positives, 'red', 'caught'], [missed - slow, 'pale', 'missed'], [slow, 'slow', 'missed, from the two slow kinds']]],
   ];
-  const colour = { red: '#cf2a17', ink: '#17181a', pale: '#c4c6c8' };
-  $('tally').replaceChildren(...rows.map(([title, parts]) => {
-    const canvas = el('canvas', { role: 'img', 'aria-label': `${title}: ${parts.map((p) => p[2]).join(', ')}` });
-    const marks = el('div', { class: 'marks' });
-    const draw = () => {
-      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = devicePixelRatio || 1;
-      if (!w) return;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      const c = canvas.getContext('2d'); c.scale(dpr, dpr);
-      const unit = w / m.n_attacks, tick = unit > 1.7 ? unit - 0.8 : unit;
-      let i = 0; const labels = [];
-      parts.forEach(([n, key, label], p) => {
-        c.fillStyle = colour[key];
-        for (let k = 0; k < n; k++, i++) c.fillRect(i * unit, p === 2 ? h * 0.35 : 0, tick, p === 2 ? h * 0.65 : h);
-        const s = el('span', {}, label);
-        const end = i * unit;
-        if (p === 0) s.style.left = '0'; else if (p === parts.length - 1) { s.style.right = `${w - end}px`; } else s.style.left = `${(i - n) * unit}px`;
-        labels.push(s);
-      });
-      if (w < 620 && parts.length === 3) { labels[1].textContent = ''; labels[2].textContent = `${m.n_attacks - m.true_positives} missed, ${slow} of them slow kinds`; }
-      marks.replaceChildren(...labels);
-    };
-    const row = el('div', { class: 'row' }, el('p', {}, el('b', {}, title)), canvas, marks);
-    new ResizeObserver(draw).observe(canvas);
-    return row;
-  }));
+  $('tally').replaceChildren(...rows.map(([title, parts]) => el('div', { class: 'row' }, el('p', {}, el('b', {}, title)),
+    el('div', { class: 'bar2', 'aria-hidden': 'true' }, parts.map(([n, key]) => el('i', { class: key, style: { width: `${(100 * n) / m.n_attacks}%` } }))),
+    el('div', { class: 'marks' }, parts.map(([n, key, label]) => el('span', {}, el('i', { class: `sw ${key}` }), `${n} ${label}`))))));
 }
 
 function classTable(classes) {
@@ -111,7 +98,7 @@ function sheet(data) {
   function draw() {
     const box = $('drum'), w = box.clientWidth;
     if (!w) return;
-    const small = w < 560, left = small ? 50 : 84, row = small ? 40 : 46, top = 30, bottom = 6, right = 8;
+    const small = w < 560, left = small ? 50 : 84, row = small ? 42 : 57, top = 30, bottom = 6, right = 8;
     const h = top + 14 * row + bottom, span = w - left - right;
     const pos = (a) => {
       const d = Math.floor((a.t - FIRST) / DAY), x = left + ((a.t - FIRST - d * DAY) / DAY) * span;
@@ -131,7 +118,7 @@ function sheet(data) {
         svg('text', { x: 0, y: y + 5 }, small ? day(t) : `${weekday(t)} ${day(t)}`));
     }
     const p = pos(current);
-    root.append(svg('rect', { class: 'ring', x: p.x - 5, y: Math.min(p.base, p.y) - 5, width: 10, height: Math.abs(p.base - p.y) + 10 }));
+    root.append(svg('rect', { class: 'ring', x: p.x - 5, y: Math.min(p.base, p.y) - 4, width: 10, height: Math.abs(p.base - p.y) + 8 }));
     for (const a of [...alerts].sort((x, y) => on.has(x) - on.has(y))) {
       const q = pos(a);
       root.append(svg('line', { class: `m${on.has(a) ? (a.attack ? ' atk' : '') : ' off'}`, x1: q.x, x2: q.x, y1: q.base, y2: q.y }));

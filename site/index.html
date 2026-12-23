@@ -35,7 +35,7 @@
 <section class="hero" id="demo" aria-labelledby="title">
   <div class="hero-top"><div class="wrap">
     <div class="intro">
-      <h1 id="title">Catch a break-in by how the account behaves</h1>
+      <h1 id="title">Catch a <span class="keep">break-in</span> by how the account behaves</h1>
       <div>
         <p class="lead">AiPBAD reads access logs, learns what is normal for each account, and gives every event a risk score from 0 to 100. When something looks wrong, it says why in plain English.</p>
         <p class="by">Built by Sanjeevani Shrivastava and Shubhangam Singh</p>
@@ -157,7 +157,7 @@
     </div>
     <div class="controls">
       <button class="go" id="rerun" type="button" disabled>Make new data and run</button>
-      <label class="slide">Share of events a person can review <output id="budget-out">1.0%</output>
+      <label class="slide"><span>Share of events a person can review: <output id="budget-out">1.0%</output></span>
         <input type="range" id="budget" min="0.5" max="3" step="0.1" value="1" disabled></label>
       <label class="tick"><input type="checkbox" id="gate" checked disabled> Hold back "new device" and "new resource" rules for new accounts</label>
     </div>
@@ -166,7 +166,7 @@
       <div id="bench-table"></div>
       <div id="bench-classes"></div>
     </div>
-    <p class="origin">The middle column is live in this page. It differs from the recorded run because the traffic is different.</p>
+    <p class="origin">"This run" is live in this page. It differs from the recorded run because the traffic is different.</p>
   </div>
 </section>
 

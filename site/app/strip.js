@@ -6,7 +6,7 @@ const TOP = 34, BOTTOM = 30;
 export class Strip {
   constructor(root, scroller, onPick) {
     this.root = root; this.scroller = scroller; this.onPick = onPick;
-    new ResizeObserver(() => { if (this.scene && Math.abs(this.width - scroller.clientWidth) > 2) this.redraw(); }).observe(scroller);
+    new ResizeObserver(() => { if (this.scene && (Math.abs(this.width - scroller.clientWidth) > 2 || this.height !== root.clientHeight)) this.redraw(); }).observe(scroller);
   }
 
   load(scene, startLabel) { this.scene = scene; this.label = startLabel; this.shown = scene.past.length; this.picked = -1; this.redraw(); }
@@ -18,7 +18,8 @@ export class Strip {
   redraw() {
     const { scene, scroller } = this;
     this.width = scroller.clientWidth;
-    const h = this.root.clientHeight - 2, n = scene.past.length + scene.live.length;
+    this.height = this.root.clientHeight;
+    const h = this.height - 2, n = scene.past.length + scene.live.length;
     this.left = 46; this.base = h - BOTTOM;
     const slots = Math.max(n, 26);
     this.slot = Math.max(this.width < 700 ? 17 : 22, (this.width - this.left - 70) / slots);

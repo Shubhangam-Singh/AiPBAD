@@ -127,7 +127,7 @@ function finish() {
     box.replaceChildren(
       attacks.length === 1 ? 'Caught. ' : at === 0 ? `Caught on the first of ${attacks.length} attack events. ` : `Caught on event ${at + 1} of ${attacks.length}, ${later} in. `,
       el('span', {}, attacks.length === 1 ? 'The one attack event crossed the alert line. The reasons are below.'
-        : `${flagged} of the ${attacks.length} crossed the alert line. The reasons are below.`));
+        : `${flagged === attacks.length ? `All ${flagged}` : `${flagged} of the ${attacks.length}`} crossed the alert line. The reasons are below.`));
     show(caught.i, true);
   } else {
     box.className = 'verdict';

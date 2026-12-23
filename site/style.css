@@ -72,6 +72,7 @@ button:disabled{opacity:.5;cursor:default}
 .strip text.soft,.drum text.soft{fill:var(--soft)}
 .strip text.red{fill:var(--red);font-weight:680}
 .pen{transition:transform var(--beat,.3s) linear}
+.strip.done .pen{visibility:hidden}
 .pen path{fill:var(--ink)}.pen line{stroke:var(--ink);stroke-width:1}
 .hit-area{fill:transparent;cursor:pointer}
 .hit-area:hover{fill:rgba(246,194,28,.22)}

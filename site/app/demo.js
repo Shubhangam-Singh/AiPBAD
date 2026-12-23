@@ -70,6 +70,7 @@ function buttons(label, playing = false) {
   $('skip').hidden = !playing;
   $('other').hidden = !state.done;
   $('other').textContent = state.attack === 'credential_stuffing' ? 'Try other accounts' : 'Try another account';
+  $('strip').classList.toggle('done', state.done);
   if (held) $(playing ? 'skip' : 'go').focus({ preventScroll: true });
 }
 

@@ -13,10 +13,10 @@ function table(m) {
     ['Events flagged', 'k', int], ['Real attacks among them', 'tp', int], ['Precision', 'precision', three],
     ['Recall', 'recall', three], ['False alarms', 'fp', int], ['False alarms from new accounts', 'coldFalse', int],
   ];
-  return el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', { class: 'n', scope: 'col' }, 'This run'), el('th', { class: 'n', scope: 'col' }, 'Recorded'))),
+  return el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', { class: 'n', scope: 'col' }, 'This run'), el('th', { class: 'n', scope: 'col' }, rec ? 'Recorded' : 'Not recorded'))),
     el('tbody', {}, rows.map(([label, key, f]) => {
       const now = show(m[key], f); now.classList.add('now');
-      return el('tr', {}, el('th', { scope: 'row' }, label), now, rec ? show(rec[key], f) : el('td', { class: 'n' }, 'not recorded'));
+      return el('tr', {}, el('th', { scope: 'row' }, label), now, rec ? show(rec[key], f) : el('td'));
     })));
 }
 

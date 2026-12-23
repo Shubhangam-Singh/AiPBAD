@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AiPBAD: behavioural anomaly detection</title>
+<meta name="description" content="Run seven attacks against a detector that learns how each account normally behaves, and see why every alert fired.">
+<meta name="theme-color" content="#f6c21c">
+<meta property="og:title" content="AiPBAD: catch a break-in by how the account behaves">
+<meta property="og:description" content="Run seven attacks against a detector that learns how each account normally behaves, and see why every alert fired.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="mark" href="#top" id="top">AiPBAD</a>
+    <nav aria-label="Sections">
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#alerts">Alerts</a>
+      <a href="#limits">Limits</a>
+      <a href="https://github.com/Shubhangam-Singh/AiPBAD" rel="noopener">Code on GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="demo" aria-labelledby="title">
+  <div class="hero-top"><div class="wrap">
+    <div class="intro">
+      <h1 id="title">Catch a break-in by how the account behaves</h1>
+      <div>
+        <p class="lead">AiPBAD reads access logs, learns what is normal for each account, and gives every event a risk score from 0 to 100. When something looks wrong, it says why in plain English.</p>
+        <p class="by">Built by Sanjeevani Shrivastava and Shubhangam Singh</p>
+      </div>
+    </div>
+    <div class="tabs" id="attacks" role="radiogroup" aria-label="Attack to run"></div>
+  </div></div>
+
+  <div class="paper" id="paper">
+    <div class="holes" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="brief">
+        <div class="brief-text">
+          <p class="what" id="what">Pick an attack above.</p>
+          <p class="target" id="target"></p>
+        </div>
+        <div class="run">
+          <button class="go" id="go" type="button" disabled>Getting ready</button>
+          <button class="quiet" id="skip" type="button" hidden>Skip to the end</button>
+          <button class="quiet" id="other" type="button" hidden>Try another account</button>
+        </div>
+      </div>
+      <div class="strip" id="strip">
+        <div class="strip-scroll" id="strip-scroll"></div>
+        <div class="loading" id="loading">
+          <p id="loading-text">Writing 14 days of access logs</p>
+          <progress id="loading-bar" max="1" value="0" aria-label="Getting the demo ready"></progress>
+        </div>
+      </div>
+      <p class="verdict" id="verdict" role="status"></p>
+    </div>
+    <div class="holes" aria-hidden="true"></div>
+  </div>
+
+  <div class="wrap readout" id="readout" hidden>
+    <div class="log">
+      <h2 class="small-title">The log, as it arrives</h2>
+      <div class="log-scroll" id="log-scroll" tabindex="0" aria-label="Events in this run">
+        <table>
+          <thead><tr><th scope="col">Time</th><th scope="col">Account</th><th scope="col" class="opt">From</th><th scope="col" class="opt">Opened</th><th scope="col">Sign-in</th><th scope="col" class="n">Risk</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="why" id="why" aria-live="off"></div>
+  </div>
+  <div class="wrap"><p class="origin">Live in this page. The traffic is generated here, the attack is drawn fresh, and each event is measured and scored in your browser as it arrives.</p></div>
+</section>
+
+<section class="wrap block" id="how" aria-labelledby="how-title">
+  <div class="head">
+    <h2 id="how-title">One event, followed all the way through</h2>
+    <p id="how-intro">This is the riskiest alert in the recorded run: a sign-in attempt on user_0002 at 18:50 on 9 July 2026.</p>
+  </div>
+  <div class="steps" id="steps"></div>
+  <p class="origin">Recorded run of the Python project, 26 July 2026.</p>
+</section>
+
+<section class="checks" aria-labelledby="checks-title">
+  <div class="wrap block">
+    <h2 id="checks-title">Two safeguards built into the project</h2>
+    <div class="pair">
+      <div>
+        <h3>It never looks ahead</h3>
+        <p>A detector that has seen tomorrow's log looks brilliant in testing and fails in real use. So the project deletes the future, measures the first 8,000 events again, and stops if a single value has changed.</p>
+        <button class="go" id="causality" type="button" disabled>Delete the future and check</button>
+        <p class="answer" id="causality-answer" role="status"></p>
+        <p class="origin">Live in this page, on the traffic behind the demo.</p>
+      </div>
+      <div>
+        <h3>New accounts are unknown, not guilty</h3>
+        <p>For an account seen twice, every device and every resource is new. Rules about new things would fire on all of them, so they stay quiet until an account has five events. It is marked low confidence instead.</p>
+        <dl class="before">
+          <div><dt>False alarms without this</dt><dd>144</dd></div>
+          <div><dt>False alarms with it</dt><dd data-check="metrics.false_positives">123</dd></div>
+        </dl>
+        <p class="origin">Recorded run. You can switch it off yourself in the results below.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block" id="data" aria-labelledby="data-title">
+  <div class="head">
+    <h2 id="data-title">The data is made up, and made hard on purpose</h2>
+    <p>No public dataset fits this problem, so the project writes its own: <b data-check="metrics.total_events">47,927</b> events from <b data-check="metrics.n_entities">245</b> people, services and devices over 14 days. <b data-check="metrics.n_attacks">523</b> of those events are planted attacks.</p>
+  </div>
+  <div class="pair wide">
+    <div>
+      <p>If ordinary traffic were tidy, one simple rule would catch everything and the score would mean nothing. So ordinary accounts here also travel for work, carry a second device, get a new laptop, mistype passwords, share an office address, run admin commands and touch many resources in batch jobs.</p>
+      <p>The chart shows what happens when you try to catch the attacks with one simple rule instead.</p>
+    </div>
+    <figure>
+      <figcaption>When it raises an alarm, how often is it a real attack?</figcaption>
+      <div class="bars" id="naive"></div>
+    </figure>
+  </div>
+  <p class="origin">Recorded run, from the project's report, section 3.2.</p>
+</section>
+
+<section class="wrap block" id="results" aria-labelledby="results-title">
+  <div class="head">
+    <h2 id="results-title">Of <span data-check="metrics.queue_size">479</span> alerts, <span data-check="metrics.true_positives">356</span> were real attacks</h2>
+    <p>The detector may flag only the riskiest 1% of events, because a person has to read each one. That gives a precision of <b data-check="metrics.precision:3">0.743</b> and a recall of <b data-check="metrics.recall:3">0.681</b>. With 479 alerts for 523 attack events, recall could never go above <b data-check="metrics.recall_ceiling:3">0.916</b>.</p>
+  </div>
+  <div class="tally" id="tally"></div>
+  <h3 class="mid">Five kinds of attack are caught almost every time. Two are missed.</h3>
+  <p class="narrow">An incident is one attack on one account in one day. The detector caught 174 of the 175 incidents in the first five kinds, and none of the 118 in the last two.</p>
+  <div id="classes"></div>
+  <p class="narrow">A second model names the type of attack. On attack events it had not trained on, it was right <b>94.9%</b> of the time. That is probably a little generous, because events from one attack could land in both the training and the test set.</p>
+  <p class="origin">Recorded run of the Python project, 26 July 2026.</p>
+</section>
+
+<section class="bench" id="bench" aria-labelledby="bench-title">
+  <div class="wrap block">
+    <div class="head">
+      <h2 id="bench-title">Run the whole test again</h2>
+      <p>This page carries a JavaScript copy of the generator, the 31 measurements, the rules and the forest. Make a new fortnight of traffic with new attacks, and see whether the results hold.</p>
+    </div>
+    <div class="controls">
+      <button class="go" id="rerun" type="button" disabled>Make new data and run</button>
+      <label class="slide">Share of events a person can review <output id="budget-out">1.0%</output>
+        <input type="range" id="budget" min="0.5" max="3" step="0.1" value="1" disabled></label>
+      <label class="tick"><input type="checkbox" id="gate" checked disabled> Hold back "new device" and "new resource" rules for new accounts</label>
+    </div>
+    <p class="bench-state" id="bench-state" role="status">Waiting for the first run to finish.</p>
+    <div class="bench-out">
+      <div id="bench-table"></div>
+      <div id="bench-classes"></div>
+    </div>
+    <p class="origin">The middle column is live in this page. It differs from the recorded run because the traffic is different.</p>
+  </div>
+</section>
+
+<section class="wrap block" id="alerts" aria-labelledby="alerts-title">
+  <div class="head">
+    <h2 id="alerts-title">Every alert on one sheet</h2>
+    <p>One line per day, midnight to midnight. A red mark going up is a planted attack. A black mark going down is a false alarm. Taller means riskier. Choose any mark to see its reasons.</p>
+  </div>
+  <div class="filters">
+    <label>Named as <select id="f-type"><option value="">Any attack</option></select></label>
+    <label>Show <select id="f-truth"><option value="">Everything</option><option value="attack">Real attacks only</option><option value="false">False alarms only</option></select></label>
+    <p id="f-count" role="status"></p>
+  </div>
+  <div class="sheet">
+    <div class="drum" id="drum"></div>
+    <div class="why" id="alert-detail" aria-live="polite"></div>
+  </div>
+  <details class="more">
+    <summary>Read the same alerts as a table</summary>
+    <div id="alert-table"></div>
+  </details>
+  <p class="origin">Recorded run. The project keeps full details for the 400 riskiest of its 479 alerts, so those are the ones shown.</p>
+</section>
+
+<section class="wrap block" id="limits" aria-labelledby="limits-title">
+  <div class="head">
+    <h2 id="limits-title">What it cannot do yet</h2>
+    <p>The project's own report lists these. They are also good answers to the questions people ask first.</p>
+  </div>
+  <div class="limits">
+    <div><h3>It misses slow attacks</h3><p>Slow data theft and insider drift open one unfamiliar resource a day, from the usual place on the usual device. Each visit looks ordinary. The pattern only shows across days, so the fix is to score a week of an account's activity, not one event.</p></div>
+    <div><h3>It has only seen made-up data</h3><p>The attacks follow the recipes they were written from. Real intruders are messier, and the rule limits would need setting again on real traffic.</p></div>
+    <div><h3>It can put a name on a false alarm</h3><p>The naming model only ever learned attacks, so it cannot answer "none of these". 62 of the 123 false alarms still got a confident attack name.</p></div>
+    <div><h3>It does not notice itself ageing</h3><p>The forest learns from the first seven days and then stays fixed. Nothing yet warns when normal behaviour has moved on.</p></div>
+    <div><h3>It runs in batches</h3><p>Every measurement is built to work one event at a time, as the demo shows. The Python project still reads files, and does not connect to a live event stream.</p></div>
+    <div><h3>Nobody has tried to fool it</h3><p>Someone who knew the rules could pace an attack to stay under them. The project has not tested that.</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap block">
+    <div class="foot">
+      <div>
+        <p class="foot-title">AiPBAD</p>
+        <p>AI-Powered Behavioural Anomaly Detection for Cybersecurity</p>
+        <p>Built by Sanjeevani Shrivastava and Shubhangam Singh</p>
+        <p><a href="https://github.com/Shubhangam-Singh/AiPBAD" rel="noopener">Read the code on GitHub</a></p>
+      </div>
+      <div>
+        <h2 class="small-title">Runs live in this page</h2>
+        <p>The attack demo, the "delete the future" check and "Run the whole test again". They use a JavaScript copy of the project's generator, measurements, rules and Isolation Forest.</p>
+      </div>
+      <div>
+        <h2 class="small-title">Recorded from the Python project</h2>
+        <p>The followed event, the headline results, the attack names, the model's reasons and the alert sheet. They come from the files in the repository, produced on 26 July 2026.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+<noscript><p class="wrap">The demo needs JavaScript. The code and the full report are in the GitHub repository.</p></noscript>
+</body>
+</html>

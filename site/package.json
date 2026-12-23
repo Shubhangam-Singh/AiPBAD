@@ -1,0 +1,9 @@
+{
+  "name": "aipbad-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node tools/build-data.mjs",
+    "test": "node --test"
+  }
+}

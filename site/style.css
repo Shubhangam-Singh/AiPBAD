@@ -36,7 +36,7 @@ nav a{text-decoration:none;padding-block:6px}nav a:hover{text-decoration:underli
 /* hero */
 .intro{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px clamp(32px,5vw,80px);align-items:end;padding-block:clamp(26px,3.4vw,46px) clamp(20px,2.4vw,32px)}
 .lead{font-size:18.5px;line-height:1.5}
-.by{margin-top:14px;font-weight:680}
+.by{margin-top:14px;font-weight:680;text-wrap:balance}
 .tabs{display:flex;gap:2px}
 .tab{flex:1 1 auto;appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600;line-height:1.2;padding:14px 12px;min-height:48px;cursor:pointer;text-align:center}
 .tab:hover{background:#ffd95e}
